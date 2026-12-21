@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard Elo Klub Catur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#16181a;--muted:#7b8188;--line:#eceef0;--soft:#f5f6f7;--accent:#1f4d3f;--tint:#e8f0ec;--up:#1f7a4d;--down:#b3402f;--field:#fff;--fieldline:#dfe2e5;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121615;--ink:#e8ecea;--muted:#8f9a95;--line:#242c29;--soft:#1a211f;--accent:#7fb8a4;--tint:#1e2d28;--up:#5cc58d;--down:#e5806f;--field:#171d1b;--fieldline:#2c3632;--onacc:#0f1513;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:680px;margin:0 auto;padding:40px 20px 72px}
+h1{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0}
+h2{font-size:18px;font-weight:600;margin:0 0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:36px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 14px;font:inherit;font-weight:500;cursor:pointer;margin-bottom:-1px;min-height:44px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.av{border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex:none}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin-bottom:40px}
+.pod{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pod .blk{width:100%;background:var(--soft);border-radius:10px 10px 0 0;margin-top:12px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:24px;font-weight:700;color:var(--muted)}
+.pod.first .blk{background:var(--tint);color:var(--accent)}
+.pod b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:8px}
+.pod span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.list{border-top:1px solid var(--line)}
+.r{display:grid;grid-template-columns:28px 40px 1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.r .k{color:var(--muted);font-variant-numeric:tabular-nums}
+.r .nm{min-width:0}.r .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .nm a,.r .nm small{font-size:13px;color:var(--muted);text-decoration:none}.r .nm a:hover{color:var(--accent);text-decoration:underline}
+.r .rt{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;text-align:right}
+.r .st{color:var(--muted);font-size:13px;text-align:right;min-width:62px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+form{display:grid;gap:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:500}
+input,select,button.b{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--fieldline);border-radius:8px;padding:10px 12px;min-height:44px}
+button.b{background:var(--accent);border-color:var(--accent);color:var(--onacc);font-weight:600;cursor:pointer}
+button.b.g{background:var(--field);color:var(--ink);border-color:var(--fieldline)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.msg{color:var(--down);font-size:14px;min-height:20px;margin:10px 0 0}.ok{color:var(--up)}
+.empty{color:var(--muted)}.gap{margin-top:40px}
+.chat{display:grid;gap:14px;max-height:52vh;overflow-y:auto;margin-bottom:16px;padding-right:4px}
+.cm{display:flex;gap:10px}.cm .t{min-width:0}.cm small{color:var(--muted);margin-left:6px}.cm p{margin:0;overflow-wrap:anywhere}
+.cm button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:0 0 0 8px}
+.send{display:flex;gap:10px}.send input{flex:1;min-width:0}
+.me{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+@media (max-width:480px){h1{font-size:25px}.r{grid-template-columns:22px 36px 1fr auto;gap:10px}.r .st{display:none}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Leaderboard Elo<br>Klub Catur</h1><button class="b g" id="auth" type="button">Masuk</button></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="rank" class="on">Peringkat</button><button data-t="chat">Chat</button><button data-t="prof">Profil</button><button data-t="admin" id="tadmin" hidden>Kelola</button>
+  </nav>
+  <p class="msg" id="err" role="status"></p>
+
+  <div id="rank">
+    <div class="podium" id="podium"></div>
+    <div class="list" id="board"><p class="empty">Memuat…</p></div>
+    <h2 class="gap">Riwayat</h2><div id="hist"></div>
+  </div>
+
+  <div id="chat" hidden>
+    <div id="chatOut" class="empty">Masuk dulu untuk ikut chat.</div>
+    <div id="chatIn" hidden>
+      <div class="chat" id="msgs"></div>
+      <form class="send" id="sendForm"><input id="msgIn" maxlength="500" placeholder="Tulis pesan" aria-label="Pesan" autocomplete="off"><button class="b" type="submit">Kirim</button></form>
+    </div>
+  </div>
+
+  <div id="prof" hidden>
+    <form id="loginForm">
+      <h2>Masuk atau daftar</h2>
+      <button class="b" type="button" id="google">Masuk dengan Google</button>
+      <span style="color:var(--muted);font-size:14px;text-align:center">atau pakai email</span>
+      <label>Email<input id="em" type="email" autocomplete="username"></label>
+      <label>Kata sandi (minimal 6 karakter)<input id="pw" type="password" autocomplete="current-password"></label>
+      <div class="row"><button class="b" type="submit">Masuk</button><button class="b g" type="button" id="signup">Daftar</button></div>
+    </form>
+    <form id="profForm" hidden>
+      <div class="me"><span id="meAv"></span><label style="flex:1">Foto profil<input id="photo" type="file" accept="image/*"></label></div>
+      <label>Nama di leaderboard<input id="pname" maxlength="30"></label>
+      <label>Username chess.com (opsional)<input id="pchess" maxlength="30" placeholder="contoh: hikaru"></label>
+      <button class="b" type="submit">Simpan profil</button>
+      <button class="b g" type="button" id="logout">Keluar</button>
+    </form>
+  </div>
+
+  <div id="admin" hidden>
+    <form class="send" id="addForm"><input id="newName" maxlength="30" placeholder="Nama pemain tanpa akun" aria-label="Nama pemain"><button class="b" type="submit">Tambah</button></form>
+    <h2 class="gap">Catat pertandingan</h2>
+    <form id="matchForm">
+      <div class="row"><label>Putih<select id="white"></select></label><label>Hitam<select id="black"></select></label></div>
+      <label>Hasil<select id="result"><option value="1">Putih menang</option><option value="0.5">Seri</option><option value="0">Hitam menang</option></select></label>
+      <button class="b" type="submit">Simpan hasil</button>
+    </form>
+    <h2 class="gap">Ubah rating manual</h2>
+    <form id="ratingForm">
+      <div class="row"><label>Pemain<select id="rp"></select></label><label>Rating baru<input id="rv" type="number" min="0" max="4000" step="1" inputmode="numeric"></label></div>
+      <button class="b" type="submit">Simpan rating</button>
+    </form>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Isi dari Supabase: Project Settings > API
+var SUPABASE_URL = "https://ivmyncrgxxyhxdvobsox.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_1H46Yy_xgNZ3B8QOngO_aA_EizKjn0N";
+
+var K=19,sb,user=null,admin=false,players=[],matches=[],msgs=[],sub=null;
+var COLORS=["#5b7c99","#8a6f9e","#b07a5b","#5f8f7b","#a0697a","#7d8a5a"];
+function $(i){return document.getElementById(i);}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function say(t,ok){var e=$("err");e.textContent=t||"";e.className="msg"+(ok?" ok":"");if(t)e.scrollIntoView({block:"nearest"});}
+function av(p,s){
+  var n=(p&&p.name)||"?",st='width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.4)+'px';
+  if(p&&p.photo_url)return '<img class="av" style="'+st+'" src="'+esc(p.photo_url)+'" alt="">';
+  var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%COLORS.length;
+  return '<span class="av" style="'+st+';background:'+COLORS[h]+'">'+esc(n.trim().slice(0,2).toUpperCase())+'</span>';
+}
+function me(){return user&&players.find(function(p){return p.user_id===user.id;});}
+
+function show(t){
+  ["rank","chat","prof","admin"].forEach(function(x){$(x).hidden=x!==t;});
+  Array.prototype.forEach.call($("tabs").children,function(b){b.className=b.dataset.t===t?"on":"";});
+  if(t==="chat")scrollChat();
+}
+$("tabs").addEventListener("click",function(e){if(e.target.dataset.t)show(e.target.dataset.t);});
+$("auth").addEventListener("click",function(){show("prof");});
+
+async function load(){
+  var p=await sb.from("players").select("*"),m=await sb.from("matches").select("*").order("created_at",{ascending:false}).limit(30);
+  if(p.error||m.error){say("Data belum bisa dimuat. Cek URL dan kunci Supabase, serta setup.sql.");return;}
+  players=p.data;matches=m.data;render();
+}
+function render(){
+  var s=players.slice().sort(function(a,b){return b.rating-a.rating;});
+  // urutan tampil: juara 2, juara 1, juara 3
+  var parts=[];[1,0,2].forEach(function(i){var p=s[i],h=[110,80,60][i];
+    parts.push(p?'<div class="pod'+(i===0?' first':'')+'">'+av(p,i===0?64:52)+'<b>'+esc(p.name)+'</b><span>'+Math.round(p.rating)+'</span><div class="blk" style="height:'+h+'px">'+(i+1)+'</div></div>':'<div></div>');});
+  $("podium").innerHTML=s.length?parts.join(""):"";
+  $("board").innerHTML=s.length?s.map(function(p,i){
+    var d=p.last||0,c=d>0?"up":d<0?"down":"",t=p.last==null?"":(d>0?"+":"")+d;
+    var sub=p.chess_com?'<a href="https://www.chess.com/member/'+encodeURIComponent(p.chess_com)+'" target="_blank" rel="noopener">chess.com/'+esc(p.chess_com)+'</a>':'<small>'+p.w+'M '+p.d+'S '+p.l+'K</small>';
+    return '<div class="r"><span class="k">'+(i+1)+'</span>'+av(p,40)+'<span class="nm"><b>'+esc(p.name)+'</b>'+sub+'</span><span class="st '+c+'">'+t+'</span><span class="rt">'+Math.round(p.rating)+'</span></div>';
+  }).join(""):'<p class="empty">Belum ada pemain. Daftar dan isi profilmu untuk bergabung.</p>';
+  var ds=function(x){return (x>0?"+":"")+x;};
+  $("hist").innerHTML=matches.map(function(m){var r=m.s===1?"menang atas":m.s===0?"kalah dari":"seri dengan";
+    return '<div class="r" style="grid-template-columns:1fr;padding:10px 0;font-size:15px">'+esc(m.white)+' ('+ds(m.dw)+') '+r+' '+esc(m.black)+' ('+ds(m.db)+')</div>';}).join("")||'<p class="empty">Belum ada pertandingan.</p>';
+  var o=s.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("");
+  var w=$("white").value,b=$("black").value;$("white").innerHTML=o;$("black").innerHTML=o;var rp0=$("rp").value;$("rp").innerHTML=o;if(rp0)$("rp").value=rp0;fillRv();
+  if(w)$("white").value=w;if(b)$("black").value=b;else if(s.length>1)$("black").value=s[1].id;
+  var m=me();$("meAv").innerHTML=av(m||{name:user?user.email:"?"},64);
+  if(m){$("pname").value=m.name;$("pchess").value=m.chess_com||"";}
+  renderChat();
+}
+
+function renderChat(){
+  $("chatOut").hidden=!!user;$("chatIn").hidden=!user;
+  $("msgs").innerHTML=msgs.map(function(x){
+    var p=players.find(function(q){return q.user_id===x.user_id;})||{name:x.name};
+    var tm=new Date(x.created_at).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    var del=(admin||(user&&x.user_id===user.id))?'<button data-del="'+x.id+'" type="button">hapus</button>':'';
+    return '<div class="cm">'+av(p,32)+'<div class="t"><b>'+esc(x.name)+'</b><small>'+tm+'</small>'+del+'<p>'+esc(x.body)+'</p></div></div>';
+  }).join("")||'<p class="empty">Belum ada pesan. Mulai obrolan.</p>';
+}
+function scrollChat(){var e=$("msgs");if(e)e.scrollTop=e.scrollHeight;}
+async function loadChat(){
+  var r=await sb.from("messages").select("*").order("created_at",{ascending:false}).limit(100);
+  if(r.error)return;msgs=r.data.reverse();renderChat();scrollChat();
+  if(!sub)sub=sb.channel("chat").on("postgres_changes",{event:"*",schema:"public",table:"messages"},loadChat).subscribe();
+}
+$("sendForm").addEventListener("submit",async function(e){
+  e.preventDefault();var t=$("msgIn").value.trim();if(!t)return;
+  var m=me(),r=await sb.from("messages").insert({name:m?m.name:user.email.split("@")[0],body:t});
+  if(r.error){say("Pesan gagal terkirim: "+r.error.message);return;}
+  $("msgIn").value="";say("");loadChat();
+});
+$("msgs").addEventListener("click",async function(e){var id=e.target.dataset.del;if(id){await sb.from("messages").delete().eq("id",id);loadChat();}});
+
+async function session(s){
+  user=s?s.user:null;admin=false;
+  if(user){var r=await sb.rpc("is_admin");admin=r.data===true;loadChat();}
+  else{if(sub){sb.removeChannel(sub);sub=null;}msgs=[];}
+  $("auth").textContent=user?"Profil":"Masuk";
+  $("loginForm").hidden=!!user;$("profForm").hidden=!user;$("tadmin").hidden=!admin;
+  render();
+}
+$("loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();say("");
+  var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+  if(r.error)say("Email atau kata sandi salah, atau email belum dikonfirmasi.");else{$("pw").value="";say("");}
+});
+$("signup").addEventListener("click",async function(){
+  say("");var r=await sb.auth.signUp({email:$("em").value,password:$("pw").value});
+  if(r.error){say(r.error.message);return;}
+  say(r.data.session?"Akun dibuat. Lengkapi profilmu.":"Akun dibuat. Cek emailmu untuk konfirmasi, lalu masuk.",true);
+});
+$("google").addEventListener("click",async function(){
+  say("");
+  var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(r.error)say("Login Google belum bisa dibuka: "+r.error.message);
+});
+$("logout").addEventListener("click",async function(){await sb.auth.signOut();show("rank");});
+
+function resize(file){return new Promise(function(res,rej){
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){var c=document.createElement("canvas"),s=256,m=Math.min(img.width,img.height);c.width=c.height=s;
+    c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);URL.revokeObjectURL(u);
+    c.toBlob(function(b){b?res(b):rej(new Error("Foto tidak bisa diproses"));},"image/jpeg",.85);};
+  img.onerror=function(){rej(new Error("File bukan gambar"));};img.src=u;});}
+$("profForm").addEventListener("submit",async function(e){
+  e.preventDefault();say("");
+  var name=$("pname").value.trim(),ch=$("pchess").value.trim().replace(/^@/,"");
+  if(!name){say("Isi nama dulu.");return;}
+  if(ch&&!/^[A-Za-z0-9_-]{2,30}$/.test(ch)){say("Username chess.com hanya huruf, angka, _ dan -.");return;}
+  var url=null;
+  try{var f=$("photo").files[0];
+    if(f){var b=await resize(f),path=user.id+"/avatar.jpg",up=await sb.storage.from("avatars").upload(path,b,{upsert:true,contentType:"image/jpeg"});
+      if(up.error)throw up.error;url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();}
+  }catch(err){say("Foto gagal diunggah: "+err.message);return;}
+  var r=await sb.rpc("save_profile",{p_name:name,p_chess:ch,p_photo:url});
+  if(r.error){say(r.error.code==="23505"?"Nama itu sudah dipakai anggota lain.":"Gagal menyimpan: "+r.error.message);return;}
+  $("photo").value="";say("Profil tersimpan.",true);load();
+});
+
+$("addForm").addEventListener("submit",async function(e){
+  e.preventDefault();say("");var n=$("newName").value.trim();if(!n){say("Isi nama pemain dulu.");return;}
+  var r=await sb.from("players").insert({name:n});
+  if(r.error){say(r.error.code==="23505"?"Nama itu sudah ada.":"Gagal menyimpan: "+r.error.message);return;}
+  $("newName").value="";load();
+});
+$("matchForm").addEventListener("submit",async function(e){
+  e.preventDefault();say("");
+  var a=players.find(function(p){return p.id===$("white").value;}),b=players.find(function(p){return p.id===$("black").value;}),s=parseFloat($("result").value);
+  if(!a||!b){say("Perlu minimal dua pemain.");return;}
+  if(a.id===b.id){say("Putih dan hitam harus berbeda.");return;}
+  var da=K*(s-1/(1+Math.pow(10,(b.rating-a.rating)/400)));
+  var ua={rating:a.rating+da,played:a.played+1,last:Math.round(da),w:a.w+(s===1?1:0),d:a.d+(s===.5?1:0),l:a.l+(s===0?1:0)};
+  var ub={rating:b.rating-da,played:b.played+1,last:Math.round(-da),w:b.w+(s===0?1:0),d:b.d+(s===.5?1:0),l:b.l+(s===1?1:0)};
+  var r=await Promise.all([sb.from("players").update(ua).eq("id",a.id),sb.from("players").update(ub).eq("id",b.id),
+    sb.from("matches").insert({white:a.name,black:b.name,s:s,dw:ua.last,db:ub.last})]);
+  var bad=r.find(function(x){return x.error;});
+  if(bad)say("Gagal menyimpan: "+bad.error.message);else say("Hasil tersimpan.",true);
+  load();
+});
+
+function fillRv(){var p=players.find(function(x){return x.id===$("rp").value;});$("rv").value=p?Math.round(p.rating):"";}
+$("rp").addEventListener("change",fillRv);
+$("ratingForm").addEventListener("submit",async function(e){
+  e.preventDefault();say("");var v=parseFloat($("rv").value);
+  if(!isFinite(v)||v<0||v>4000){say("Isi rating antara 0 dan 4000.");return;}
+  if(!$("rp").value){say("Pilih pemain dulu.");return;}
+  var r=await sb.from("players").update({rating:v}).eq("id",$("rp").value);
+  if(r.error){say("Gagal menyimpan: "+r.error.message);return;}
+  say("Rating diperbarui.",true);load();
+});
+
+if(SUPABASE_URL.indexOf("PROJECT-ID")>-1){say("Isi SUPABASE_URL dan SUPABASE_ANON_KEY di index.html dulu.");$("board").innerHTML="";}
+else{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange(function(_e,s){setTimeout(function(){session(s);},0);});
+  load();}
+</script>
+</body>
+</html>
